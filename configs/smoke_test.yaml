@@ -1,0 +1,17 @@
+# Quick end-to-end check on the fake dataset from scripts/make_dummy_cbis.py.
+# Inherits everything from config.yaml; only paths and run length change.
+_base_: config.yaml
+
+paths:
+  raw_dir:     data/dummy/CBIS-DDSM
+  meta_dir:    data/dummy
+  work_dir:    data/dummy_processed
+  splits_dir:  data/dummy_splits
+  results_dir: results_smoke_test
+
+view_completion:
+  target_dataset_size: null      # use every eligible case
+
+train:
+  epochs: 3
+  num_workers: 0

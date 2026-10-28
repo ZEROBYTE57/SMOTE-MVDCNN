@@ -1,0 +1,53 @@
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.py_venv/
+.venv/
+venv/
+env/
+
+# ---------------------------------------------------------------------------
+# Data (CBIS-DDSM is large and has its own licence - download it, don't commit it)
+# ---------------------------------------------------------------------------
+data/
+*.dcm
+*.tcia
+
+# ---------------------------------------------------------------------------
+# Experiment outputs (regenerate with run_pipeline.py)
+# ---------------------------------------------------------------------------
+results/
+results_*/
+*.pt
+*.pth
+*.ckpt
+runs/
+wandb/
+*.log
+
+# ---------------------------------------------------------------------------
+# Local / editor / OS
+# ---------------------------------------------------------------------------
+Back Up/
+.vscode/
+.idea/
+.claude/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Office lock files
+~$*

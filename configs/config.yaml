@@ -1,0 +1,117 @@
+# =============================================================================
+# SMOTE-Enhanced Multi-View Deep CNN (MV-DCNN) for Mammogram Classification
+# Central configuration. Section/Table numbers refer to the thesis
+# (Amrita Vishwa Vidyapeetham, Dec 2025). Values marked "assumed" are not
+# stated in the thesis or slides and were chosen as sensible defaults.
+# =============================================================================
+
+seed: 42
+
+paths:
+  raw_dir:      data/raw/CBIS-DDSM        # NBIA download root (DICOM folders)
+  meta_dir:     data/raw                  # the 4 *_case_description_*.csv files
+  work_dir:     data/processed            # PNGs + case tables
+  splits_dir:   data/splits
+  results_dir:  results
+
+views: [LCC, LMLO, RCC, RMLO]              # Eq. 3.2: {v_LCC, v_LMLO, v_RCC, v_RMLO}
+
+# --- Table 5.2: DICOM -> PNG preprocessing ----------------------------------
+preprocess:
+  image_size: 224
+  clahe_clip_limit: 2.0                    # assumed (thesis only says "CLAHE")
+  clahe_tile_grid: 8                       # assumed
+  # BENIGN_WITHOUT_CALLBACK is treated as benign (label 0)
+  callback_as_benign: true
+  n_jobs: 4                                # parallel DICOM conversion
+
+# --- Sec 4.1.1, Alg. 1 & 2, Appendix B: SMOTE-based view completion ----------
+view_completion:
+  target_dataset_size: 1223                # T_target (105 complete + 1118 completed)
+  max_missing_views: 2                     # m_max; 3-missing cases are discarded
+  blend_mode: beta                         # "beta" -> alpha ~ Beta(a, b); "fixed" -> Appendix B 0.6/0.4
+  beta_a: 2.0
+  beta_b: 2.0
+  fixed_alpha: 0.6
+  noise_sigma: 0.01                        # N(0, sigma) intensity noise (assumed sigma)
+  # mild perturbations (Alg. 2 line 10) -- assumed magnitudes
+  perturb_rotation_deg: 5
+  perturb_shift_frac: 0.03
+  perturb_intensity_frac: 0.05
+  # donor ranking (Table 8 + anatomical similarity)
+  w_same_case_type: 0.30
+  w_similar_case_type: 0.15
+  w_diff_case_type: 0.00
+  w_density_match: 0.10                    # assumed: "case metadata"
+  w_anatomical: 0.50                       # assumed: weight of thumbnail correlation
+  thumb_size: 64
+  # quality validation (Alg. 2 line 11) -- assumed thresholds
+  min_ssim: 0.25                           # SSIM vs. closest donor
+  min_correlation: 0.50                    # Pearson r vs. donor blend
+  min_std: 0.02                            # signal integrity: not flat
+  foreground_range: [0.05, 0.95]           # fraction of pixels > 0.05
+  max_attempts: 3                          # resample alpha/perturbation
+  max_donor_pairs: 3                       # fall back to next-ranked donor pairs
+
+# --- Sec 4.3: hybrid class balancing -----------------------------------------
+balancing:
+  target_per_class: minority               # "minority" (thesis: 662B -> 561, 561M) or an int
+  oversample_k: 5                          # SMOTE k-nearest neighbours for minority expansion
+  stratify_undersample_by: case_type
+
+# --- Data split (slides: 70/15/15 -> 784 / 169 / 169 cases) -------------------
+split:
+  val_frac: 0.15
+  test_frac: 0.15
+
+# --- Sec 4.1, Table 4.1, Fig 4.2/4.3 -----------------------------------------
+model:
+  in_channels: 1
+  branch_channels: [32, 64, 128, 256]
+  kernel_size: 3
+  branch_dropout: 0.2                      # assumed ("BatchNorm + Dropout")
+  head_dims: [512, 256, 128]               # 1024 -> 512 -> 256 -> 128 -> 1
+  head_dropout: 0.5                        # assumed
+
+# --- Sec 4.4 and Appendix A (Tables 2-5) -------------------------------------
+train:
+  epochs: 80
+  batch_size: 16
+  lr: 1.0e-4
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  weight_decay: 1.0e-5
+  pos_weight: null                         # Phase-II idea: weight the minority class
+  scheduler:
+    factor: 0.5
+    patience: 10
+    min_lr: 1.0e-7
+  early_stopping:
+    patience: 25
+    min_delta: 0.0
+  threshold: 0.5
+  num_workers: 4
+  pin_memory: true
+  persistent_workers: true
+  amp: false                               # mixed precision (not used in thesis)
+
+# --- Appendix A, Table 6: on-the-fly augmentation (training only) -------------
+augment:
+  geometric_p: 0.5
+  rotation_deg: 15
+  shift_frac: 0.10
+  scale_frac: 0.10
+  intensity_p: 0.5
+  brightness: 0.20
+  contrast: 0.20
+  gamma: [0.8, 1.2]
+  noise_p: 0.3
+  noise_std: [0.01, 0.03]
+  clahe_p: 0.4
+  clahe_clip: 3.0
+
+# --- Sec 6.4: experimental tiers ----------------------------------------------
+tiers:
+  baseline: {view_completion: false, balancing: false}   # complete 4-view cases only
+  tier1:    {view_completion: true,  balancing: false}   # + SMOTE view completion
+  tier2:    {view_completion: true,  balancing: true}    # + hybrid balancing (final)
