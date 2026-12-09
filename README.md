@@ -5,6 +5,10 @@ Network for Mammogram Classification"* (Lakshmi Srinivas, Amrita Vishwa
 Vidyapeetham, Dec 2025). It was rebuilt from the thesis report and the Phase-1
 presentation after the original code was lost.
 
+**In ML terms:** multi-view image classification on incomplete, class-imbalanced data. A 2.24M-parameter four-branch CNN with late feature fusion is trained on a public imaging benchmark (CBIS-DDSM, 1,566 cases) where most samples miss some views; missing views are synthesized with a SMOTE-based method (convex interpolation between same-class donors), growing complete four-view samples from 105 to 1,223. Final test results: 84.02% accuracy, 92.86% recall, 85.25% F1, 93.24% ROC-AUC.
+
+**Keywords:** convolutional neural networks, multi-view learning, late fusion, missing-data imputation, SMOTE, class imbalance, data augmentation, image preprocessing (CLAHE), ablation study, PyTorch, scikit-learn.
+
 Pipeline (thesis Fig. 4.1):
 
 ```
