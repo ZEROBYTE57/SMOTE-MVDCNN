@@ -43,7 +43,6 @@ wandb/
 Back Up/
 .vscode/
 .idea/
-.claude/
 *.swp
 .DS_Store
 Thumbs.db
