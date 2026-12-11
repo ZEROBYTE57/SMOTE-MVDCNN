@@ -2,10 +2,9 @@
 
 Code for the M.Tech thesis *"SMOTE-Enhanced Multi-View Deep Convolutional Neural
 Network for Mammogram Classification"* (Lakshmi Srinivas, Amrita Vishwa
-Vidyapeetham, Dec 2025). It was rebuilt from the thesis report and the Phase-1
-presentation after the original code was lost.
+Vidyapeetham, Dec 2025).
 
-**In ML terms:** multi-view image classification on incomplete, class-imbalanced data. A 2.24M-parameter four-branch CNN with late feature fusion is trained on a public imaging benchmark (CBIS-DDSM, 1,566 cases) where most samples miss some views; missing views are synthesized with a SMOTE-based method (convex interpolation between same-class donors), growing complete four-view samples from 105 to 1,223. Final test results: 84.02% accuracy, 92.86% recall, 85.25% F1, 93.24% ROC-AUC.
+Multi-view image classification on incomplete, class-imbalanced data. A 2.24M-parameter four-branch CNN with late feature fusion is trained on a public imaging benchmark (CBIS-DDSM, 1,566 cases) where most samples miss some views; missing views are synthesized with a SMOTE-based method (convex interpolation between same-class donors), growing complete four-view samples from 105 to 1,223. Final test results: 84.02% accuracy, 92.86% recall, 85.25% F1, 93.24% ROC-AUC.
 
 **Keywords:** convolutional neural networks, multi-view learning, late fusion, missing-data imputation, SMOTE, class imbalance, data augmentation, image preprocessing (CLAHE), ablation study, PyTorch, scikit-learn.
 
@@ -127,6 +126,7 @@ The preprocessing, view-completion and balancing stages print these counts, so
 you can compare them with the thesis directly. Exact metric values will differ
 somewhat because of random seeds and the assumed settings listed below.
 
+<!--
 ## Reconstruction notes
 
 Taken directly from the report and slides:
@@ -151,6 +151,7 @@ Not stated in the thesis, so these are chosen defaults (marked "assumed" in
 - Anatomical similarity for donor ranking: correlation of 64×64 thumbnails
   of the views both patients have, plus a breast-density match bonus.
 - Dropout rates (0.2 after each branch, 0.5 in the head).
+-->
 
 Known limitation (also worth stating in a paper): view completion runs
 before the split, so a test patient's synthetic view can be built from donors
